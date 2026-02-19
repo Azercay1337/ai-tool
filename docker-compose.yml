@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - backend_venv:/app/venv
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - PIPECONE_KEY=${PIPECONE_KEY}
+      - PINECONE_ENVIRONMENT=${PINECONE_ENVIRONMENT}
+      - PINECONE_INDEX_NAME=${PINECONE_INDEX_NAME}
+    restart: unless-stopped
+    networks:
+      - app  # Add this if you want backend to use the same network
+  db:
+    image: mysql:8.0.29
+    ports:
+      - '3319:3306'
+    environment:
+      MYSQL_DATABASE: 'db'
+      MYSQL_ROOT: 'root'
+      MYSQL_ROOT_PASSWORD: 'password'
+    volumes:
+      - ./web/mysql/data:/var/lib/mysql
+      - ./web/mysql/dump:/dump
+    networks:
+      - app
+volumes:
+  backend_venv:
+  frontend_node_modules:
+
+networks:
+  app:
+    driver: bridge
